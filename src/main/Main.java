@@ -7,6 +7,15 @@ import db.actorQuerys;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Janela principal da aplicação DeisIMDB.
+ * <p>
+ * Esta classe representa a interface gráfica principal onde o utilizador pode:
+ * - Executar stored procedures
+ * - Inserir e remover atores
+ * - Inserir e remover diretores
+ * </p>
+ */
 public class Main extends JFrame {
 
     JComboBox<String> procBox;
@@ -14,6 +23,10 @@ public class Main extends JFrame {
     JLabel[] labels = new JLabel[4];
     JTextArea output;
 
+    /**
+     * Construtor da janela principal.
+     * Inicializa todos os componentes gráficos e eventos.
+     */
     public Main() {
         setTitle("DeisIMDB Procedures");
         setSize(900, 550);
@@ -63,6 +76,9 @@ public class Main extends JFrame {
         updateFields();
     }
 
+    /**
+     * Atualiza os campos de parâmetros consoante a procedure selecionada.
+     */
     private void updateFields() {
         String p = (String) procBox.getSelectedItem();
 
@@ -84,6 +100,9 @@ public class Main extends JFrame {
         }
     }
 
+    /**
+     * Oculta todos os campos de parâmetros.
+     */
     private void hideAll() {
         for (int i = 0; i < 4; i++) {
             labels[i].setVisible(false);
@@ -91,6 +110,9 @@ public class Main extends JFrame {
         }
     }
 
+    /**
+     * Mostra um número específico de campos com os respetivos nomes.
+     */
     private void show(int n, String... names) {
         for (int i = 0; i < n; i++) {
             labels[i].setText(names[i]);
@@ -99,6 +121,9 @@ public class Main extends JFrame {
         }
     }
 
+    /**
+     * Executa a stored procedure selecionada com os parâmetros introduzidos.
+     */
     private void executeProc() {
         try {
             String p = (String) procBox.getSelectedItem();
@@ -166,123 +191,19 @@ public class Main extends JFrame {
         } catch (Exception ex) {
             output.setText("Erro: " + ex.getMessage());
         }
-        class PeoplePanel extends JPanel {
-
-            JTextField actorId, actorName, actorGender;
-            JTextField directorId, directorName;
-
-            public PeoplePanel() {
-                setLayout(new BorderLayout());
-
-                JPanel panel = new JPanel(new GridLayout(2, 1));
-
-                // ---------- ATORES ----------
-                JPanel actorPanel = new JPanel(new GridLayout(4, 2, 5, 5));
-                actorPanel.setBorder(BorderFactory.createTitledBorder("Atores"));
-
-                actorId = new JTextField();
-                actorName = new JTextField();
-                actorGender = new JTextField();
-
-                JButton addActorBtn = new JButton("Adicionar Ator");
-                JButton delActorBtn = new JButton("Apagar Ator");
-
-                actorPanel.add(new JLabel("ID:"));
-                actorPanel.add(actorId);
-                actorPanel.add(new JLabel("Nome:"));
-                actorPanel.add(actorName);
-                actorPanel.add(new JLabel("Género (M/F):"));
-                actorPanel.add(actorGender);
-                actorPanel.add(addActorBtn);
-                actorPanel.add(delActorBtn);
-
-                // ---------- DIRETORES ----------
-                JPanel directorPanel = new JPanel(new GridLayout(3, 2, 5, 5));
-                directorPanel.setBorder(BorderFactory.createTitledBorder("Diretores"));
-
-                directorId = new JTextField();
-                directorName = new JTextField();
-
-                JButton addDirectorBtn = new JButton("Adicionar Diretor");
-                JButton delDirectorBtn = new JButton("Apagar Diretor");
-
-                directorPanel.add(new JLabel("ID:"));
-                directorPanel.add(directorId);
-                directorPanel.add(new JLabel("Nome:"));
-                directorPanel.add(directorName);
-                directorPanel.add(addDirectorBtn);
-                directorPanel.add(delDirectorBtn);
-
-                panel.add(actorPanel);
-                panel.add(directorPanel);
-
-                add(panel, BorderLayout.NORTH);
-
-                output = new JTextArea(8, 80);
-                output.setEditable(false);
-                add(new JScrollPane(output), BorderLayout.CENTER);
-
-                // Eventos
-                addActorBtn.addActionListener(e -> addActor());
-                delActorBtn.addActionListener(e -> deleteActor());
-                addDirectorBtn.addActionListener(e -> addDirector());
-                delDirectorBtn.addActionListener(e -> deleteDirector());
-            }
-
-            private void addActor() {
-                try {
-                    int id = Integer.parseInt(actorId.getText());
-                    String name = actorName.getText();
-                    char gender = actorGender.getText().toUpperCase().charAt(0);
-
-                    actorQuerys.addActor(id, name, gender);
-                    output.setText("Ator adicionado com sucesso!");
-
-                } catch (Exception ex) {
-                    output.setText("Erro: " + ex.getMessage());
-                }
-            }
-
-            private void deleteActor() {
-                try {
-                    int id = Integer.parseInt(actorId.getText());
-                    actorQuerys.deleteActor(id);
-                    output.setText("Ator apagado com sucesso!");
-                } catch (Exception ex) {
-                    output.setText("Erro: " + ex.getMessage());
-                }
-            }
-
-            private void addDirector() {
-                try {
-                    int id = Integer.parseInt(directorId.getText());
-                    String name = directorName.getText();
-
-                    DirectorQuerys.addDirector(id, name);
-                    output.setText("Diretor adicionado com sucesso!");
-
-                } catch (Exception ex) {
-                    output.setText("Erro: " + ex.getMessage());
-                }
-            }
-
-            private void deleteDirector() {
-                try {
-                    int id = Integer.parseInt(directorId.getText());
-                    DirectorQuerys.deleteDirector(id);
-                    output.setText("Diretor apagado com sucesso!");
-                } catch (Exception ex) {
-                    output.setText("Erro: " + ex.getMessage());
-                }
-            }
-        }
     }
 
+    /**
+     * Painel responsável pela gestão de atores e diretores.
+     */
     class PeoplePanel extends JPanel {
 
         JTextField actorId, actorName, actorGender;
         JTextField directorId, directorName;
 
+        /**
+         * Construtor do painel de gestão de pessoas.
+         */
         public PeoplePanel() {
             setLayout(new BorderLayout());
 
@@ -341,6 +262,7 @@ public class Main extends JFrame {
             delDirectorBtn.addActionListener(e -> deleteDirector());
         }
 
+        /** Adiciona um ator à base de dados */
         private void addActor() {
             try {
                 int id = Integer.parseInt(actorId.getText());
@@ -355,6 +277,7 @@ public class Main extends JFrame {
             }
         }
 
+        /** Remove um ator da base de dados */
         private void deleteActor() {
             try {
                 int id = Integer.parseInt(actorId.getText());
@@ -365,6 +288,7 @@ public class Main extends JFrame {
             }
         }
 
+        /** Adiciona um diretor à base de dados */
         private void addDirector() {
             try {
                 int id = Integer.parseInt(directorId.getText());
@@ -378,6 +302,7 @@ public class Main extends JFrame {
             }
         }
 
+        /** Remove um diretor da base de dados */
         private void deleteDirector() {
             try {
                 int id = Integer.parseInt(directorId.getText());
