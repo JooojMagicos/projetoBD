@@ -3,23 +3,15 @@ package db;
 import java.sql.*;
 
 /**
- * Classe responsável por executar operações relacionadas com a tabela DIRECTOR na base de dados.
- * <p>
- * Contém métodos para inserir e remover realizadores utilizando JDBC.
- * As ligações são geridas através da classe {@link Database}.
- * </p>
+ * Classe responsável por executar operações relacionadas com a tabela DIRECTOR.
  */
 public class DirectorQuerys {
 
     /**
      * Insere um novo realizador na base de dados.
-     *
-     * @param id   Identificador único do realizador
-     * @param name Nome do realizador
-     * @throws Exception caso ocorra algum erro na operação de inserção
      */
     public static void addDirector(int id, String name) throws Exception {
-        String sql = "INSERT INTO DIRECTOR(directorId, directorName) VALUES (?, ?)";
+        String sql = "INSERT INTO DIRECTOR(directorId, directorName, hiden) VALUES (?, ?, 0)";
 
         try (Connection con = Database.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -31,19 +23,26 @@ public class DirectorQuerys {
     }
 
     /**
-     * Remove um realizador da base de dados com base no seu identificador.
-     *
-     * @param id Identificador do realizador a remover
-     * @throws Exception caso ocorra algum erro na operação de remoção
+     * "Apaga" um diretor de forma lógica (soft delete).
+     * Marca como escondido e regista a ação na tabela AUDIT.
      */
     public static void deleteDirector(int id) throws Exception {
-        String sql = "DELETE FROM DIRECTOR WHERE directorId = ?";
 
-        try (Connection con = Database.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        String hideDirector = "UPDATE DIRECTOR SET hiden = 1 WHERE directorId = ?";
+        String auditLog = "INSERT INTO AUDIT(tabela, acao, datahora) VALUES ('DIRECTOR', 'DELETE', GETDATE())";
 
-            ps.setInt(1, id);
-            ps.executeUpdate();
+        try (Connection con = Database.getConnection()) {
+
+            // Marcar como escondido
+            try (PreparedStatement ps1 = con.prepareStatement(hideDirector)) {
+                ps1.setInt(1, id);
+                ps1.executeUpdate();
+            }
+
+            // Registar auditoria
+            try (PreparedStatement ps2 = con.prepareStatement(auditLog)) {
+                ps2.executeUpdate();
+            }
         }
     }
 }
